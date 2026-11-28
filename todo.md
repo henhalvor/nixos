@@ -5,13 +5,13 @@
 
 <!-- - Better screenshot tool (able to select screen area.) -->
 
-- Better image organization in nautilus or other files manager alternative
+<!-- - Better image organization in nautilus or other files manager alternative -->
 
 - Setup T3 code - global instructions for agents to use dev shells - is there global AGENTS.md for t3 code or similar??
 
-- Figgure out theming on samsung laptop
+<!-- - Figgure out theming on samsung laptop -->
 
-- Set samsung display to default to 60 hz instead of 120 hz
+<!-- - Set samsung display to default to 60 hz instead of 120 hz -->
 
 <!-- - Printer setup -->
 
