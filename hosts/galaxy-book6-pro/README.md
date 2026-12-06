@@ -109,6 +109,26 @@ it's no longer needed.
 - **Check for it:** `journalctl -k -b | grep -c "failed to execute CSFI"` (more
   than 1 means it's broken).
 
+### Sluggish after a long suspend on battery (cause unknown)
+
+Full notes, evidence and the `perf-snapshot` guide:
+[sluggish-resume.md](sluggish-resume.md).
+
+- **Problem:** after about 16 h or more of s2idle on battery (2026-11-30,
+  2026-12-02), the lock screen blinks off and on and the session is very slow
+  (cursor lag). The slowdown starts the moment the laptop wakes: Noctalia's
+  first frame takes 1.2–1.6 s (`renderScene took ...`), and niri logs about 1 s
+  of input lag. A 7 h suspend on battery and a 17 h suspend on the charger were
+  fine. The kernel logs no GPU, display or thermal errors.
+- **Capture it:** run `sudo perf-snapshot` *before* rebooting. It saves CPU and
+  GPU clocks, power limits, throttling, power profile, PSR status and turbostat
+  to `~/.local/state/perf-snapshot/`. To test the stuck-power-limits theory,
+  switch the power profile and see whether that clears it.
+- **Related fix (2026-12-02):** the lid sensor can bounce on resume, and
+  parallel `niri-lid-switch` runs could leave the panel off and a lid-suspend
+  timer running with the lid open. The script now runs one copy at a time and
+  acts on the real lid state.
+
 ## Power
 
 ### Profiles
@@ -151,6 +171,12 @@ Measure:
 echo "$(( $(cat /sys/class/power_supply/BAT1/current_now) * $(cat /sys/class/power_supply/BAT1/voltage_now) / 1000000000 )) mW"
 ```
 Average several readings over a few minutes; a single reading is noisy.
+
+### Battery life investigation
+
+Linux draws 30–50% more than Windows' ~3.5 W average during video and light
+use. Findings, candidate fixes and the `power-logger` data collection:
+[battery-life.md](battery-life.md).
 
 ### Video decoding
 

@@ -120,6 +120,9 @@
 
         # Scripts & Utilities (Phase 10)
         self.nixosModules.powerMonitor
+        self.nixosModules.perfSnapshot
+        # Temporary: battery-life investigation (see battery-life.md)
+        self.nixosModules.powerLogger
         self.nixosModules.yaziFloat
 
         # User

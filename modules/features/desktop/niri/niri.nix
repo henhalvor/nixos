@@ -76,18 +76,34 @@ in
       # niri's tty backend); alone, the panel stays lit behind the lid. So
       # power the monitors off ourselves when no external output is on.
       # Then run the swayidle module's suspend hooks, where installed.
+      #
+      # The lid sensor can bounce on resume (closed/opened twice within a
+      # second, 2026-12-02). Niri spawns one script per event and they run
+      # concurrently, so a slow "close" could finish after the "open" and
+      # leave the panel off and a lid-suspend timer armed with the lid open.
+      # Runs are therefore serialised with a lock, and each acts on the real
+      # lid state rather than the event that spawned it: the last run always
+      # sees the final state. $1 is only a fallback when ACPI has no lid.
       niri-lid-switch = pkgs.writeShellScript "niri-lid-switch" ''
-        case "$1" in
+        exec 9>"''${XDG_RUNTIME_DIR:-/tmp}/niri-lid-switch.lock"
+        ${pkgs.util-linux}/bin/flock 9
+        state=$1
+        for f in /proc/acpi/button/lid/*/state; do
+          [ -r "$f" ] || continue
+          if ${pkgs.gnugrep}/bin/grep -q closed "$f"; then state=close; else state=open; fi
+          break
+        done
+        case "$state" in
           close)
             external=$(niri msg --json outputs | ${lib.getExe pkgs.jq} \
               '[to_entries[] | select(.key | test("^(eDP|LVDS|DSI)-") | not)
                 | select(.value.current_mode != null)] | length')
             [ "$external" = 0 ] && niri msg action power-off-monitors
-            command -v lid-close-hook >/dev/null && exec lid-close-hook
+            command -v lid-close-hook >/dev/null && lid-close-hook
             ;;
           open)
             niri msg action power-on-monitors
-            command -v lid-open-hook >/dev/null && exec lid-open-hook
+            command -v lid-open-hook >/dev/null && lid-open-hook
             ;;
         esac
         exit 0
