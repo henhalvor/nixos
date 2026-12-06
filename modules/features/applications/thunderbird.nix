@@ -10,7 +10,9 @@
       fi
 
       if [ -n "''${NIRI_SOCKET-}" ] || [ "''${XDG_CURRENT_DESKTOP-}" = "niri" ]; then
-        niri msg action focus-workspace mail
+        id=$(niri msg -j windows | ${lib.getExe pkgs.jq} -r \
+          'first(.[] | select(.app_id | test("^(thunderbird|thunderbird-bin)$")) | .id) // empty')
+        [ -n "$id" ] && niri msg action focus-window --id "$id"
       elif [ -n "''${HYPRLAND_INSTANCE_SIGNATURE-}" ] || [ "''${XDG_CURRENT_DESKTOP-}" = "Hyprland" ]; then
         hyprctl dispatch togglespecialworkspace mail
       fi

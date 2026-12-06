@@ -193,6 +193,44 @@ in
         esac
       '';
 
+      # Picture-in-Picture follows the focused workspace. Niri has no sticky
+      # windows (niri#932), so move the PiP window whenever a workspace gets
+      # focus. Talks to the socket directly because the CLI parses numeric
+      # references as workspace *indices*; the JSON API takes the workspace
+      # id, which also works across outputs.
+      pipTitle = "^Picture-in-Picture$";
+      pipApps = "^(zen(-beta)?|firefox)$";
+      pipHelpers = ''
+        pip_ids() { # prints "window-id workspace-id" per PiP window
+          niri msg -j windows | ${lib.getExe pkgs.jq} -r --arg t '${pipTitle}' --arg a '${pipApps}' \
+            '.[] | select((.title // "" | test($t)) and (.app_id // "" | test($a))) | "\(.id) \(.workspace_id)"'
+        }
+        pip_move() { # window-id workspace-id
+          printf '{"Action":{"MoveWindowToWorkspace":{"window_id":%s,"reference":{"Id":%s},"focus":false}}}\n' "$1" "$2" \
+            | ${lib.getExe pkgs.socat} -t 2 - "UNIX-CONNECT:$NIRI_SOCKET" >/dev/null
+        }
+      '';
+
+      niri-pip-follow = pkgs.writeShellScriptBin "niri-pip-follow" ''
+        ${pipHelpers}
+        niri msg -j event-stream \
+          | ${lib.getExe pkgs.jq} --unbuffered -r '
+              (.WorkspaceActivated | select(.focused) | .id),
+              (.WorkspacesChanged.workspaces[]? | select(.is_focused) | .id)' \
+          | while read -r ws; do
+              pip_ids | while read -r win cur; do
+                [ "$cur" = "$ws" ] || pip_move "$win" "$ws"
+              done
+            done
+      '';
+
+      # Manual fallback: pull the PiP window to the focused workspace.
+      niri-pull-pip = pkgs.writeShellScriptBin "niri-pull-pip" ''
+        ${pipHelpers}
+        ws=$(niri msg -j workspaces | ${lib.getExe pkgs.jq} '.[] | select(.is_focused) | .id')
+        pip_ids | while read -r win _; do pip_move "$win" "$ws"; done
+      '';
+
       # Wallpaper launcher (spawn-at-startup)
       start-wallpaper = pkgs.writeShellScriptBin "start-wallpaper" "${lib.getExe pkgs.swaybg} -i ${config.wallpaper} -m fill";
 
@@ -362,6 +400,7 @@ in
           # ── Spawn at startup ───────────────────────────────────────────
           spawn-at-startup = [
             (lib.getExe start-wallpaper)
+            (lib.getExe niri-pip-follow)
             config.browser
             "gmail"
           ]
@@ -482,6 +521,10 @@ in
                     "swaylock"
                     "-f"
                   ];
+            };
+            "Mod+P" = _: {
+              props.repeat = false;
+              content.spawn = lib.getExe niri-pull-pip;
             };
             "Mod+G" = _: {
               props.repeat = false;
@@ -697,19 +740,29 @@ in
               clip-to-geometry = true;
             }
 
-            # Browsers open maximised on workspace 1
+            # Browsers open maximised on workspace 1 (but not their PiP
+            # windows, which share the app-id and open on the current workspace)
             {
               matches = [ { app-id = "vivaldi"; } ];
+              excludes = [ { title = pipTitle; } ];
               open-on-workspace = "1";
               open-maximized = true;
             }
             {
               matches = [ { app-id = "^zen(-beta)?$"; } ];
+              excludes = [ { title = pipTitle; } ];
               open-on-workspace = "1";
               open-maximized = true;
             }
+            # Brave opens full width, on the current workspace. Its web apps
+            # (brave-<id>-Default app-ids) and PiP windows are left alone.
+            {
+              matches = [ { app-id = "^brave-browser$"; } ];
+              excludes = [ { title = pipTitle; } ];
+              open-maximized = true;
+            }
 
-            # Thunderbird — startup instance goes to mail workspace, unfocused
+            # Thunderbird — startup instance opens unfocused
             {
               matches = [
                 {
@@ -717,13 +770,11 @@ in
                   app-id = "^(thunderbird|thunderbird-bin)$";
                 }
               ];
-              open-on-workspace = "mail";
               open-focused = false;
             }
-            # Thunderbird — subsequent instances float on mail workspace
+            # Thunderbird — subsequent instances float
             {
               matches = [ { app-id = "^(thunderbird|thunderbird-bin)$"; } ];
-              open-on-workspace = "mail";
               open-floating = true;
               default-column-width = {
                 fixed = 1111;
@@ -733,9 +784,9 @@ in
               };
             }
 
-            # Picture-in-Picture
+            # Picture-in-Picture (follows the focused workspace via niri-pip-follow)
             {
-              matches = [ { title = "^Picture-in-Picture$"; } ];
+              matches = [ { title = pipTitle; } ];
               open-floating = true;
               default-column-width = {
                 fixed = 480;
@@ -951,24 +1002,17 @@ in
                 "10" = {
                   open-on-output = "sunshine";
                 };
-                "mail" = {
-                  open-on-output = "DP-1";
-                };
               }
             else
               {
-                # Laptop: plain workspaces
+                # Laptop: workspaces 1-6. Nix sorts attribute names as text,
+                # so adding "10" here would put it between "1" and "2".
                 "1" = _: { };
                 "2" = _: { };
                 "3" = _: { };
                 "4" = _: { };
                 "5" = _: { };
                 "6" = _: { };
-                "7" = _: { };
-                "8" = _: { };
-                "9" = _: { };
-                "10" = _: { };
-                "mail" = _: { };
               };
 
           # ── Outputs ────────────────────────────────────────────────────

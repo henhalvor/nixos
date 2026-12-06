@@ -274,3 +274,4 @@ enabled = true
 
 [widget.workspaces]
 colorize_icons = true
+hide_when_empty = true
