@@ -741,7 +741,9 @@ in
             }
 
             # Browsers open maximised on workspace 1 (but not their PiP
-            # windows, which share the app-id and open on the current workspace)
+            # windows, which share the app-id and open on the current workspace).
+            # Zen and Brave are maximised to the screen edges: no gaps, unlike
+            # open-maximized, which only makes the column full width.
             {
               matches = [ { app-id = "vivaldi"; } ];
               excludes = [ { title = pipTitle; } ];
@@ -752,14 +754,14 @@ in
               matches = [ { app-id = "^zen(-beta)?$"; } ];
               excludes = [ { title = pipTitle; } ];
               open-on-workspace = "1";
-              open-maximized = true;
+              open-maximized-to-edges = true;
             }
-            # Brave opens full width, on the current workspace. Its web apps
+            # Brave fills the screen, on the current workspace. Its web apps
             # (brave-<id>-Default app-ids) and PiP windows are left alone.
             {
               matches = [ { app-id = "^brave-browser$"; } ];
               excludes = [ { title = pipTitle; } ];
-              open-maximized = true;
+              open-maximized-to-edges = true;
             }
 
             # Thunderbird — startup instance opens unfocused
@@ -856,6 +858,7 @@ in
               ];
               open-floating = true;
               open-maximized = false;
+              open-maximized-to-edges = false;
               default-column-width = {
                 fixed = 900;
               };
