@@ -85,7 +85,9 @@
         self.nixosModules.googleChrome
         self.nixosModules.microsoftEdge
         self.nixosModules.obsidian
-        self.nixosModules.t3code
+        # t3code omitted: the workstation is the T3 Connect host and runs the
+        # official runtime as a user service. See
+        # modules/features/applications/t3code.nix for setup.
         self.nixosModules.agentInstructions
         self.nixosModules.opencloudDesktop
         self.nixosModules.spotify
