@@ -13,21 +13,23 @@
   flake.homeModules.zenBrowser = {pkgs, ...}: let
     system = pkgs.stdenv.hostPlatform.system;
 
-    # Netflix judges decoder performance by droppedVideoFrames. When Zen is on
-    # a hidden niri workspace nothing is presented, so every decoded frame
-    # counts as "dropped" and Netflix downgrades 1080p -> 720p -> 540p (with an
-    # audio hiccup at each switch). This hides that counter from the page.
-    netflixKeepQuality = let
+    # Netflix and YouTube judge decoder performance by droppedVideoFrames.
+    # When Zen is on a hidden niri workspace nothing is presented, so every
+    # decoded frame counts as "dropped" and the player steps quality down
+    # (1080p -> 720p -> ...) after 20-30 s, stalling at each switch. This hides
+    # that counter from those sites.
+    keepVideoQuality = let
       id = "netflix-keep-quality@local";
+      sites = ["https://www.netflix.com/*" "https://www.youtube.com/*"];
       manifest = builtins.toJSON {
         manifest_version = 3;
-        name = "Netflix: keep quality when hidden";
-        version = "1.0";
+        name = "Keep video quality when hidden";
+        version = "1.1";
         browser_specific_settings.gecko.id = id;
-        host_permissions = ["https://www.netflix.com/*"];
+        host_permissions = sites;
         content_scripts = [
           {
-            matches = ["https://www.netflix.com/*"];
+            matches = sites;
             js = ["content.js"];
             run_at = "document_start";
             world = "MAIN";
@@ -52,7 +54,7 @@
         })();
       '';
       xpi =
-        pkgs.runCommand "netflix-keep-quality.xpi" {
+        pkgs.runCommand "keep-video-quality.xpi" {
           nativeBuildInputs = [pkgs.zip];
           passAsFile = ["manifest" "contentJs"];
           inherit manifest contentJs;
@@ -71,9 +73,9 @@
       pkgs.wrapFirefox
       (inputs.zen-browser.packages.${system}.beta-unwrapped.override {
         policies = {
-          ExtensionSettings.${netflixKeepQuality.id} = {
+          ExtensionSettings.${keepVideoQuality.id} = {
             installation_mode = "force_installed";
-            install_url = "file://${netflixKeepQuality.xpi}";
+            install_url = "file://${keepVideoQuality.xpi}";
           };
           # Zen is built without MOZ_REQUIRE_SIGNING, so this lets the local
           # (unsigned) extension above load.
