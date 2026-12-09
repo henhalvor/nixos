@@ -127,9 +127,14 @@ configure("eslint", {
 --
 -- rm .ts-lsp-legacy
 local legacy_ts_marker = ".ts-lsp-legacy"
-local tsgo_root_dir = vim.lsp.config.tsgo.root_dir
+local tsgo_root_dir = vim.lsp.config.tsc.root_dir
 
-configure("tsgo", {
+-- nvim-lspconfig's `tsc` config (which replaced `tsgo`) picks its binary via a
+-- cache that is private to each load of lsp/tsc.lua. Wrapping root_dir here
+-- makes that lookup miss, so it falls back to `tsc`, which is not on PATH.
+-- Point it at the `tsgo` shim from nvim.nix (TypeScript 7 native `tsc`).
+configure("tsc", {
+	cmd = { "tsgo", "--lsp", "--stdio" },
 	root_dir = function(bufnr, on_dir)
 		if vim.fs.root(bufnr, { legacy_ts_marker }) then
 			return
@@ -178,7 +183,7 @@ vim.lsp.enable({
 	"lua_ls",
 	"nil_ls",
 	"eslint",
-	"tsgo",
+	"tsc",
 	"ts_ls",
 	"svelte",
 	"clangd",

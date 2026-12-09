@@ -175,7 +175,8 @@ in {
       lua-language-server
       nil
       # typescript-go was merged into typescript (7.x), which only ships `tsc`.
-      # nvim-lspconfig's tsgo config still runs `tsgo --lsp --stdio`.
+      # lsp.lua runs `tsgo --lsp --stdio` for the `tsc` server; the shim keeps it
+      # from colliding with an older project-local `tsc`.
       (pkgs-unstable.writeShellScriptBin "tsgo" ''
         exec ${pkgs-unstable.typescript}/bin/tsc "$@"
       '')
