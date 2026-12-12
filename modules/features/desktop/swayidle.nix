@@ -9,8 +9,9 @@
 #   suspendTimeout   — idle seconds before suspend (on battery only)
 #   lidSuspendDelay  — seconds after lid close before suspend (on battery only).
 #                      Needs logind HandleLidSwitch = "lock" on the host, and
-#                      Niri's lid-close/lid-open switch events, which call the
-#                      `lid-close-hook` / `lid-open-hook` commands installed here.
+#                      the compositor's lid events (Niri switch-events, Umbriel
+#                      [events]), which call the `lid-close-hook` /
+#                      `lid-open-hook` commands installed here.
 # Both re-check the power source when they fire, so plugging in cancels them.
 {self, ...}: {
   flake.nixosModules.swayidle = {lib, ...}: {
@@ -23,7 +24,7 @@
       session = lib.mkOption {
         type = lib.types.str;
         default = "sway";
-        description = "Session type for monitor power command (sway or niri)";
+        description = "Session type for monitor power command (sway, niri or umbriel)";
       };
       lockTimeout = lib.mkOption {
         type = lib.types.int;
@@ -73,6 +74,12 @@
       then {
         timeout = cfg.screenOffTimeout;
         command = "${lib.getExe osConfig.programs.niri.package} msg action power-off-monitors";
+      }
+      else if cfg.session == "umbriel"
+      then {
+        timeout = cfg.screenOffTimeout;
+        command = "${lib.getExe osConfig.programs.umbriel.package} msg dpms-off";
+        resumeCommand = "${lib.getExe osConfig.programs.umbriel.package} msg dpms-on";
       }
       else {
         timeout = cfg.screenOffTimeout;

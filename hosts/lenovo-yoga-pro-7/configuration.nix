@@ -46,7 +46,8 @@
         self.nixosModules.sshServer
         self.nixosModules.tailscale
         self.nixosModules.monitoringExporter
-        self.nixosModules.moonlight
+        # self.nixosModules.moonlight # Sunshine is off on the workstation
+        self.nixosModules.remmina
 
         # Desktop foundation (Phase 5)
         self.nixosModules.desktopCommon
@@ -54,7 +55,8 @@
 
         # Desktop sessions (Phase 6)
         # self.nixosModules.hyprland
-        self.nixosModules.niri
+        # self.nixosModules.niri
+        self.nixosModules.umbriel
         # self.nixosModules.sway
         # self.nixosModules.gnome
 
@@ -131,7 +133,7 @@
 
       my.swayidle = {
         lockCommand = if config.my.noctalia.version == "v5" then "noctalia" else "swaylock";
-        session = "niri";
+        session = "umbriel";
       };
 
       my.rofi.lockCommand = if config.my.noctalia.version == "v5" then "noctalia" else "swaylock";
@@ -158,7 +160,7 @@
       };
 
       # Default session
-      services.displayManager.defaultSession = "niri";
+      services.displayManager.defaultSession = "umbriel";
 
       # # Hyprland host-specific config
       # my.hyprland = {
