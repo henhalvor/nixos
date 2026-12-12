@@ -139,6 +139,9 @@
         idleBackend = if config.my.noctalia.version == "v5" then "noctalia" else "swayidle";
       };
 
+      # Same scale as the Galaxy Book6 Pro.
+      my.umbriel.laptopPanelScale = 1.5;
+
       my.rofi.lockCommand = if config.my.noctalia.version == "v5" then "noctalia" else "swaylock";
 
       my.syncthing = {
