@@ -126,9 +126,7 @@
         fi
       '';
 
-      start-wallpaper = pkgs.writeShellScript "start-wallpaper" "exec ${lib.getExe pkgs.swaybg} -i ${
-        ../../../../assets/wallpapers/${osConfig.my.theme.wallpaper}
-      } -m fill";
+      start-wallpaper = pkgs.writeShellScript "start-wallpaper" "exec ${lib.getExe pkgs.swaybg} -i ${../../../../assets/wallpapers/${osConfig.my.theme.wallpaper}} -m fill";
 
       noctalia = args: if isV5 then "noctalia msg ${args}" else null;
 
@@ -172,9 +170,14 @@
         "Mod+Shift+Q" = once "window-close";
         "Mod+F" = once "window-toggle-fullscreen";
         "Mod+D" = once (
-          if isV5 then "spawn ${noctalia "panel-toggle launcher"}" else "spawn noctalia-shell ipc call launcher toggle"
+          if isV5 then
+            "spawn ${noctalia "panel-toggle launcher"}"
+          else
+            "spawn noctalia-shell ipc call launcher toggle"
         );
-        "Mod+O" = once (if isV5 then "spawn ${noctalia "panel-toggle clipboard"}" else "spawn clipboard-history");
+        "Mod+O" = once (
+          if isV5 then "spawn ${noctalia "panel-toggle clipboard"}" else "spawn clipboard-history"
+        );
         "Mod+Shift+O" = once "spawn clipboard-clear";
         "Mod+W" = once (
           if isV5 then
@@ -190,9 +193,11 @@
         "Mod+B" = once "spawn ${terminal} --title bluetui-float -e bluetui";
         "Mod+A" =
           once "spawn ${terminal} --title opencode-ai -e ${pkgs.mise}/bin/mise exec -- opencode --model github-copilot/gpt-5-mini";
-        "Mod+Shift+L" = (locked (if isV5 then "spawn ${noctalia "session lock"}" else "spawn swaylock -f")) // {
-          repeat = false;
-        };
+        "Mod+Shift+L" =
+          (locked (if isV5 then "spawn ${noctalia "session lock"}" else "spawn swaylock -f"))
+          // {
+            repeat = false;
+          };
         # Picture-in-Picture windows are pinned (on every workspace of their
         # output); this toggles the pin on the focused window.
         "Mod+P" = once "window-toggle-pinned";
@@ -206,7 +211,9 @@
         };
 
         # Screenshots (v5 uses Noctalia; satty editing stays on the grim wrapper)
-        "Print" = once (if isV5 then "spawn ${noctalia "screenshot-region"}" else "spawn screenshot --copy");
+        "Print" = once (
+          if isV5 then "spawn ${noctalia "screenshot-region"}" else "spawn screenshot --copy"
+        );
         "Mod+Print" = once (
           if isV5 then "spawn ${noctalia "screenshot-fullscreen"}" else "spawn screenshot --save"
         );
@@ -590,7 +597,7 @@
               disable_while_typing = true;
               # libinput's default (0.0) is too slow on the laptop touchpads;
               # a small step up keeps precise pointing but feels responsive.
-              sensitivity = 0.25;
+              sensitivity = 0.15;
             };
             focus = {
               follows_mouse = "sloppy";
