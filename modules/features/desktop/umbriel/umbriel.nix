@@ -32,6 +32,13 @@
         description = "Startup mode for the laptop's built-in panel (eDP-1). null lets Umbriel pick the preferred mode";
       };
 
+      options.my.umbriel.laptopPanelScale = lib.mkOption {
+        type = lib.types.nullOr lib.types.float;
+        default = null;
+        example = 1.5;
+        description = "Startup scale for the laptop's built-in panel (eDP-1). null keeps Umbriel's default of 1.0";
+      };
+
       config = {
         programs.umbriel.enable = true;
 
@@ -54,6 +61,7 @@
       isWorkstation = osConfig.networking.hostName == "workstation";
       isV5 = (osConfig.my.noctalia.version or "v4") == "v5";
       laptopPanelMode = osConfig.my.umbriel.laptopPanelMode;
+      laptopPanelScale = osConfig.my.umbriel.laptopPanelScale;
       umbriel = lib.getExe osConfig.programs.umbriel.package;
       jq = lib.getExe pkgs.jq;
       terminal = config.my.desktop.terminal;
@@ -531,7 +539,8 @@
             "eDP-1" = {
               workspaces = map toString (lib.range 1 6);
             }
-            // lib.optionalAttrs (laptopPanelMode != null) { mode = laptopPanelMode; };
+            // lib.optionalAttrs (laptopPanelMode != null) { mode = laptopPanelMode; }
+            // lib.optionalAttrs (laptopPanelScale != null) { scale = laptopPanelScale; };
           };
 
       onDemandWorkspaces = map (n: {
@@ -579,6 +588,9 @@
               tap = true;
               natural_scroll = true;
               disable_while_typing = true;
+              # libinput's default (0.0) is too slow on the laptop touchpads;
+              # a small step up keeps precise pointing but feels responsive.
+              sensitivity = 0.25;
             };
             focus = {
               follows_mouse = "sloppy";

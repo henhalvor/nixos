@@ -155,6 +155,9 @@
       # Start the panel at 60 Hz instead of the default 120 Hz to save
       # power; Mod+Shift+R switches 60/120 until the next session start.
       my.umbriel.laptopPanelMode = "2880x1800@60";
+      # The 2880x1800 panel is dense, so at scale 1.0 everything is tiny.
+      # 1.5 leaves 1920x1200 of logical space on the 16" panel.
+      my.umbriel.laptopPanelScale = 1.5;
 
       # Webcam (SC200PC on IPU7): out-of-tree driver, untested. Enable, rebuild
       # and reboot to try it. See modules/features/system/galaxybook6-camera.nix.
