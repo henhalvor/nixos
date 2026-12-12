@@ -139,9 +139,6 @@
         idleBackend = if config.my.noctalia.version == "v5" then "noctalia" else "swayidle";
       };
 
-      # 2560x1600 panel; same scale as the old Hyprland config.
-      my.umbriel.laptopPanelScale = 1.6;
-
       my.rofi.lockCommand = if config.my.noctalia.version == "v5" then "noctalia" else "swaylock";
 
       my.syncthing = {
