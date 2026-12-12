@@ -156,8 +156,8 @@
       # power; Mod+Shift+R switches 60/120 until the next session start.
       my.umbriel.laptopPanelMode = "2880x1800@60";
       # The 2880x1800 panel is dense, so at scale 1.0 everything is tiny.
-      # 1.5 leaves 1920x1200 of logical space on the 16" panel.
-      my.umbriel.laptopPanelScale = 1.5;
+      # 1.75 matches what niri picked (1645x1028 logical).
+      my.umbriel.laptopPanelScale = 1.75;
 
       # Webcam (SC200PC on IPU7): out-of-tree driver, untested. Enable, rebuild
       # and reboot to try it. See modules/features/system/galaxybook6-camera.nix.
@@ -176,6 +176,9 @@
       my.swayidle = {
         lockCommand = "noctalia";
         session = "umbriel";
+        # Noctalia runs the timeouts so video playback (D-Bus inhibit) keeps
+        # the screen awake.
+        idleBackend = "noctalia";
         lockTimeout = 300;
         screenOffTimeout = 600;
         suspendTimeout = 600 + 1200;

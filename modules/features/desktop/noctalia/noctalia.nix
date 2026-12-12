@@ -136,7 +136,9 @@
       programs.noctalia = {
         enable = true;
         systemd.enable = true;
-        settings = settingsFile;
+        # Parsed rather than passed as a path so other modules can merge
+        # keys in (swayidle.nix adds [idle] behaviors).
+        settings = builtins.fromTOML (builtins.readFile settingsFile);
       };
     };
 }
