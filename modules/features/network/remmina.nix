@@ -5,6 +5,9 @@
 # profile is copied in once instead of linked from the store. Delete
 # ~/.local/share/remmina/workstation-vnc.remmina to get the default back.
 # Remmina asks for the password on connect (the workstation login password).
+#
+# quality=2 ("Good") uses Tight encoding with JPEG. "Best" (9) drops Tight
+# for lossless zlib, which can't keep up with a 2880x1800 stream.
 { self, ... }:
 {
   flake.nixosModules.remmina =
@@ -24,7 +27,7 @@
         server=workstation:5900
         username=henhal
         colordepth=32
-        quality=9
+        quality=2
         showcursor=0
         viewonly=0
         disableclipboard=0

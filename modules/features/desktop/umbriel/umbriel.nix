@@ -539,7 +539,10 @@
                 "6"
               ];
             };
-            "vnc".workspaces = [ "10" ];
+            "vnc" = {
+              workspaces = [ "10" ];
+            }
+            // lib.optionalAttrs (osConfig.my ? wayvnc) { scale = osConfig.my.wayvnc.virtualOutputScale; };
           }
         else
           {
@@ -574,6 +577,10 @@
             show_cheatsheet = false;
             # Only relevant on NVIDIA; Umbriel ignores it elsewhere.
             nvidia_sync_workaround = true;
+            # X11 apps see the scaled laptop panel at its physical size
+            # instead of being upscaled, so TigerVNC shows a 2880x1800
+            # stream pixel for pixel. Needs a session restart.
+            xwayland_native_resolution = !isWorkstation;
           };
 
           environment = {
