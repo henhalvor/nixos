@@ -1,6 +1,7 @@
 # wayvnc — VNC remote desktop for Umbriel sessions
 #
-# Umbriel creates a laptop-sized virtual output named `vnc` when the session
+# Umbriel creates a laptop-sized virtual output named `vnc` (2880x1800 at
+# scale 1.5 by default, matching the Galaxy Book6 Pro) when the session
 # starts, and wayvnc serves that output, so a remote session gets its own
 # monitor while the physical ones keep their layout. Workspace 10 lives on
 # it (Mod+0 / Mod+Shift+0 in umbriel.nix). `wayvncctl output-cycle` switches
@@ -33,10 +34,17 @@
           default = [ "tailscale0" ];
           description = "Network interfaces the firewall admits VNC on";
         };
+        # Defaults match the Galaxy Book6 Pro panel, so the stream is pixel
+        # for pixel and the UI is the same size as on the laptop itself.
         virtualOutputMode = lib.mkOption {
           type = lib.types.str;
-          default = "1920x1200@60";
+          default = "2880x1800@60";
           description = "Mode of the `vnc` virtual output (WIDTHxHEIGHT@HZ)";
+        };
+        virtualOutputScale = lib.mkOption {
+          type = lib.types.float;
+          default = 1.5;
+          description = "Scale of the `vnc` virtual output";
         };
       };
 
@@ -133,7 +141,12 @@
           Description = "wayvnc VNC server";
           PartOf = [ "umbriel-session.target" ];
           Requires = [ "umbriel-vnc-output.service" ];
-          After = [ "umbriel-vnc-output.service" ];
+          # Ordering after the target stops systemd adding the implicit
+          # target-after-wayvnc order, which cycled through the output unit.
+          After = [
+            "umbriel-session.target"
+            "umbriel-vnc-output.service"
+          ];
         };
         Service = {
           ExecStartPre = "${ensureKeys}";
