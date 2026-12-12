@@ -56,7 +56,8 @@ These are imported by every host.
 | `moonlight` | `moonlight.nix` | NixOS-only | Moonlight Qt game-streaming client (`pkgs.moonlight-qt`) |
 | `sunshine` | `sunshine/sunshine.nix` | NixOS-only | Sunshine streaming server with declarative Wayland virtual-display capture |
 | `wayvnc` | `wayvnc.nix` | Colocated | wayvnc VNC server on a laptop-sized Umbriel virtual output. `options.my.wayvnc.*` |
-| `remmina` | `remmina.nix` | HM-only | Remmina client with a VNC profile for the workstation |
+| `remmina` | `remmina.nix` | HM-only | Remmina client with a VNC profile for the workstation (fallback; lags at 2880x1800) |
+| `tigervnc` | `tigervnc.nix` | HM-only | TigerVNC client, preferred for the workstation's wayvnc stream |
 
 ## Desktop Foundation
 

@@ -1,6 +1,11 @@
 # Remmina — remote desktop client, with a VNC profile for the workstation's
 # wayvnc server (see wayvnc.nix). Replaces Moonlight on Umbriel hosts.
 #
+# Prefer TigerVNC (tigervnc.nix). Remmina's VNC client decodes and draws
+# on one thread and rescales every frame on a fractionally scaled panel,
+# so it can't keep up with the 2880x1800 stream: it lags badly while
+# TigerVNC stays smooth. Kept as a fallback.
+#
 # Remmina rewrites its profiles (window size, last view mode), so the
 # profile is copied in once instead of linked from the store. Delete
 # ~/.local/share/remmina/workstation-vnc.remmina to get the default back.

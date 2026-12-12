@@ -55,6 +55,7 @@
         self.nixosModules.monitoringExporter
         # self.nixosModules.moonlight # Sunshine is off on the workstation
         self.nixosModules.remmina
+        self.nixosModules.tigervnc
 
         # Desktop foundation (Phase 5)
         self.nixosModules.desktopCommon
