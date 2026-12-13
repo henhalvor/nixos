@@ -55,6 +55,9 @@ These are imported by every host.
 | `laptopServer` | `laptop-server.nix` | NixOS-only | Lid-close ignore, wake-on-LAN |
 | `moonlight` | `moonlight.nix` | NixOS-only | Moonlight Qt game-streaming client (`pkgs.moonlight-qt`) |
 | `sunshine` | `sunshine/sunshine.nix` | NixOS-only | Sunshine streaming server with declarative Wayland virtual-display capture |
+| `wayvnc` | `wayvnc.nix` | Colocated | wayvnc VNC server on a laptop-sized Umbriel virtual output. `options.my.wayvnc.*` |
+| `remmina` | `remmina.nix` | HM-only | Remmina client with a VNC profile for the workstation (fallback; lags at 2880x1800) |
+| `tigervnc` | `tigervnc.nix` | HM-only | TigerVNC client, preferred for the workstation's wayvnc stream |
 
 ## Desktop Foundation
 
@@ -71,6 +74,7 @@ These are imported by every host.
 |--------|------|---------|-------------|
 | `hyprland` | `hyprland.nix` | Colocated | Hyprland WM (~520 lines). `options.my.hyprland.*` for monitors, keybinds, lock, launcher, bar |
 | `niri` | `niri.nix` | Colocated | Niri scrollable WM. `options.my.niri.*` |
+| `umbriel` | `umbriel/umbriel.nix` | Colocated | Umbriel wlroots WM (Noctalia project), config ported from niri. `options.my.umbriel.*` |
 | `sway` | `sway.nix` | Colocated | Sway WM |
 | `gnome` | `gnome.nix` | NixOS-only | GNOME desktop environment |
 

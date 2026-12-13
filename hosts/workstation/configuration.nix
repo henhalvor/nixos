@@ -48,17 +48,20 @@
         self.nixosModules.sshServer
         self.nixosModules.tailscale
         self.nixosModules.monitoringExporter
-        self.nixosModules.moonlight
-        self.nixosModules.sunshine
+        # Niri sessions streamed with Sunshine/Moonlight; Umbriel uses wayvnc.
+        # self.nixosModules.moonlight
+        # self.nixosModules.sunshine
+        self.nixosModules.wayvnc
 
         # Desktop foundation (Phase 5)
         self.nixosModules.desktopCommon
         self.nixosModules.sddm
 
         # Desktop sessions (Phase 6)
-        self.nixosModules.hyprland
-        self.nixosModules.sway
-        self.nixosModules.niri
+        # self.nixosModules.hyprland
+        # self.nixosModules.sway
+        # self.nixosModules.niri
+        self.nixosModules.umbriel
 
         # Desktop components (Phase 7)
         self.nixosModules.noctalia
@@ -156,7 +159,15 @@
         ];
       };
 
-      # Hyprland host-specific config
+      # VNC on the home LAN (wired and Wi-Fi) and Tailscale.
+      my.wayvnc.interfaces = [
+        "enp6s0"
+        "wlp5s0"
+        "tailscale0"
+      ];
+
+      # Hyprland host-specific config (re-enable with the hyprland import)
+      /*
       my.hyprland = {
         monitors = [
           "HDMI-A-1,1920x1080@144,0x0,1,transform,1"
@@ -174,6 +185,7 @@
         launcher = "rofi";
         bar = "waybar";
       };
+      */
 
       # Rofi lock command
       my.rofi.lockCommand = if config.my.noctalia.version == "v5" then "noctalia" else "hyprlock";
@@ -186,7 +198,7 @@
       ];
 
       # Default session
-      services.displayManager.defaultSession = "niri";
+      services.displayManager.defaultSession = "umbriel";
 
       # Workstation-specific hardware
       hardware.logitech.wireless.enable = true;

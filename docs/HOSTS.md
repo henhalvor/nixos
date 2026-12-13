@@ -7,7 +7,7 @@ Detailed breakdown of what each host includes and its specific settings.
 ## Workstation
 
 **Type:** Desktop workstation<br>
-**Default window manager:** Niri<br>
+**Default window manager:** Umbriel<br>
 **Desktop shell:** Noctalia v5<br>
 **GPU:** NVIDIA  
 **Bootloader:** Lanzaboote (secure boot)
@@ -47,7 +47,8 @@ Detailed breakdown of what each host includes and its specific settings.
 - `sshServer` — OpenSSH
 - `tailscale` — VPN
 - `monitoringExporter` — Tailscale-only Node/Process metrics and journal forwarding
-- `sunshine` — game streaming
+- `wayvnc` — VNC remote desktop on a virtual output (LAN + Tailscale)
+- `sunshine`, `moonlight` — commented out (Niri only)
 </details>
 
 <details>
@@ -55,9 +56,8 @@ Detailed breakdown of what each host includes and its specific settings.
 
 - `desktopCommon` — XDG, fonts, GTK/Qt
 - `sddm` — display manager
-- `hyprland` — alternative WM
-- `sway` — alternative WM
-- `niri` — default WM/session
+- `umbriel` — default WM/session
+- `niri`, `hyprland`, `sway` — commented out
 - `noctalia` — Noctalia v5 shell and panel
 - `hyprlock` — alternative lock screen
 - `rofi` — app launcher
@@ -105,7 +105,8 @@ Detailed breakdown of what each host includes and its specific settings.
 networking.hostName = "workstation";
 my.noctalia.version = "v5";
 my.syncthing.user = "henhal";
-services.displayManager.defaultSession = "niri";
+services.displayManager.defaultSession = "umbriel";
+my.wayvnc.interfaces = [ "enp6s0" "wlp5s0" "tailscale0" ];
 my.desktop.terminal = "kitty";
 my.desktop.browser = "zen-beta";
 
@@ -114,18 +115,19 @@ my.desktop.browser = "zen-beta";
 # Custom Linux firmware packages
 ```
 
-Niri's workstation variant uses `HDMI-A-1`, `DP-1`, and the experimental
-`sunshine` virtual output. Workspaces are assigned across the physical
-displays, with workspace 10 reserved for Sunshine/Moonlight streaming.
-Hyprland and Sway remain available as alternative sessions, but they are not
-the default.
+Umbriel's workstation variant uses `HDMI-A-1` (workspaces 1, 3) and `DP-1`
+(2, 4-6). At session start a `vnc` virtual output (1920x1200) is created and
+served by wayvnc; workspace 10 lives on it. Mod+M takes both physical
+monitors off the desktop. Connect with Remmina (password = login password).
+Niri with Sunshine/Moonlight can be restored by re-enabling the commented
+imports.
 
 ---
 
 ## Lenovo Yoga Pro 7
 
 **Type:** Laptop<br>
-**Default window manager:** Niri<br>
+**Default window manager:** Umbriel<br>
 **Desktop shell:** Noctalia v5<br>
 **GPU:** AMD (integrated)  
 **Bootloader:** systemd-boot
@@ -171,7 +173,7 @@ the default.
 
 - `desktopCommon` — XDG, fonts, GTK/Qt
 - `sddm` — display manager
-- `niri` — default WM/session
+- `umbriel` — default WM/session
 - `noctalia` — Noctalia v5 shell and panel
 - `swaylock` — lock screen
 - `swayidle` — idle daemon
@@ -221,9 +223,9 @@ the default.
 networking.hostName = "lenovo-yoga-pro-7";
 my.noctalia.version = "v5";
 my.syncthing.user = "henhal";
-services.displayManager.defaultSession = "niri";
+services.displayManager.defaultSession = "umbriel";
 my.swayidle.lockCommand = "noctalia";
-my.swayidle.session = "niri";
+my.swayidle.session = "umbriel";
 my.rofi.lockCommand = "noctalia";
 
 my.desktop.terminal = "kitty";
@@ -233,16 +235,15 @@ my.desktop.browser = "zen-beta";
 # USB-C ethernet adapter kernel module (ax88179_178a)
 ```
 
-The laptop uses Niri's laptop output variant for its internal display. It has
-the `moonlight` client installed for connecting to the workstation over
-Tailscale. Its lid policy suspends briefly and then hibernates after two hours.
+The laptop uses Umbriel's laptop variant for its internal display. It has
+Remmina with a VNC profile for the workstation over Tailscale. Its lid policy suspends briefly and then hibernates after two hours.
 
 ---
 
 ## Samsung Galaxy Book6 Pro
 
 **Type:** Laptop (daily driver)<br>
-**Window manager / desktop shell:** Niri with Noctalia v5<br>
+**Window manager / desktop shell:** Umbriel with Noctalia v5<br>
 **Graphics:** Intel Panther Lake on the `xe` driver<br>
 **Bootloader:** systemd-boot
 
@@ -389,15 +390,18 @@ nix-on-droid switch --flake .#default
 | Feature | Workstation | Lenovo | HP Server | Android |
 |---------|:-----------:|:------:|:---------:|:-------:|
 | Hyprland | available | — | — | — |
-| Niri | ✅ (default) | ✅ (default) | — | — |
+| Umbriel | ✅ (default) | ✅ (default) | — | — |
+| Niri | available | available | — | — |
 | Sway | available | — | — | — |
 | Noctalia v5 | ✅ | ✅ | — | — |
 | NVIDIA | ✅ | — | — | — |
 | AMD GPU | — | ✅ | — | — |
 | Gaming | ✅ | — | — | — |
 | Secure Boot | ✅ | — | — | — |
-| Sunshine | ✅ | — | — | — |
-| Moonlight Qt | ✅ | ✅ | — | — |
+| wayvnc | ✅ | — | — | — |
+| Remmina | — | ✅ | — | — |
+| Sunshine | available | — | — | — |
+| Moonlight Qt | available | available | — | — |
 | Server stack | — | — | ✅ | — |
 | Battery mgmt | — | ✅ | — | — |
 | Desktop apps | ✅ | ✅ | — | — |

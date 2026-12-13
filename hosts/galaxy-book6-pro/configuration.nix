@@ -53,7 +53,9 @@
         self.nixosModules.sshServer
         self.nixosModules.tailscale
         self.nixosModules.monitoringExporter
-        self.nixosModules.moonlight
+        # self.nixosModules.moonlight # Sunshine is off on the workstation
+        self.nixosModules.remmina
+        self.nixosModules.tigervnc
 
         # Desktop foundation (Phase 5)
         self.nixosModules.desktopCommon
@@ -61,7 +63,8 @@
         self.nixosModules.noctaliaGreeter
 
         # Desktop sessions (Phase 6)
-        self.nixosModules.niri
+        # self.nixosModules.niri
+        self.nixosModules.umbriel
 
         # Desktop components (Phase 7)
         self.nixosModules.noctalia
@@ -150,9 +153,12 @@
         "xe.enable_psr2_sel_fetch=0"
       ];
 
-      # Start the panel at 60 Hz instead of niri's default 120 Hz to save
-      # power; Mod+Shift+R still cycles 120/90/60 until the next niri start.
-      my.niri.laptopPanelMode = "2880x1800@60.000";
+      # Start the panel at 60 Hz instead of the default 120 Hz to save
+      # power; Mod+Shift+R switches 60/120 until the next session start.
+      my.umbriel.laptopPanelMode = "2880x1800@60";
+      # The 2880x1800 panel is dense, so at scale 1.0 everything is tiny.
+      # 1.5 leaves 1920x1200 of logical space on the 16" panel.
+      my.umbriel.laptopPanelScale = 1.5;
 
       # Webcam (SC200PC on IPU7): out-of-tree driver, untested. Enable, rebuild
       # and reboot to try it. See modules/features/system/galaxybook6-camera.nix.
@@ -170,7 +176,10 @@
       #            and 20 min after lid close. Suspend hibernates after 24h.
       my.swayidle = {
         lockCommand = "noctalia";
-        session = "niri";
+        session = "umbriel";
+        # Noctalia runs the timeouts so video playback (D-Bus inhibit) keeps
+        # the screen awake.
+        idleBackend = "noctalia";
         lockTimeout = 300;
         screenOffTimeout = 600;
         suspendTimeout = 600 + 1200;
@@ -204,7 +213,7 @@
       };
 
       # Default session
-      services.displayManager.defaultSession = "niri";
+      services.displayManager.defaultSession = "umbriel";
 
       # The CS42L45 codec (built-in mic, speaker routing) has no UCM profile in
       # 25.11's alsa-ucm-conf 1.2.14; 1.2.16+ adds cs42l45 and cs42l45-dmic.
@@ -236,7 +245,7 @@
           wireplumber.package = pkgs.wireplumber.override { pipewire = pipewireNew; };
         };
 
-      # Lid close only locks (Niri turns the panel off). On battery the
+      # Lid close only locks (Umbriel's lid event turns the panel off). On battery the
       # swayidle lid hook suspends after my.swayidle.lidSuspendDelay.
       # Every suspend is suspend-then-hibernate: s2idle, then hibernate after
       # 24 hours. s2idle costs under ~1%/h here, and resuming from hibernate

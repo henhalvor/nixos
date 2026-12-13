@@ -1,7 +1,12 @@
 # Gaming — Steam, Gamemode, Wine, launchers
 # Source: nixos/modules/gaming.nix
 {...}: {
-  flake.nixosModules.gaming = {pkgs, ...}: let
+  flake.nixosModules.gaming = {
+    config,
+    lib,
+    pkgs,
+    ...
+  }: let
     titanfall2SteamLaunch = pkgs.writeShellScriptBin "titanfall2-steam-launch" ''
       set -euo pipefail
 
@@ -19,8 +24,10 @@
       export SDL_VIDEODRIVER="wayland,x11"
       export PULSE_LATENCY_MSEC="''${PULSE_LATENCY_MSEC:-60}"
       export PIPEWIRE_LATENCY="''${PIPEWIRE_LATENCY:-512/48000}"
-      export PULSE_SOURCE="sunshine-sink.monitor"
-
+      ${lib.optionalString config.services.sunshine.enable ''
+        # Capture from the Sunshine virtual sink (sunshine.nix) for streaming.
+        export PULSE_SOURCE="sunshine-sink.monitor"
+      ''}
       ${pkgs.pulseaudio}/bin/pactl set-card-profile bluez_card.24_C4_06_41_55_BE a2dp-sink || true
 
       exec ${pkgs.gamemode}/bin/gamemoderun "$@" \

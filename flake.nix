@@ -71,6 +71,9 @@
     # Noctalia Greeter (greetd login screen). Same rules as noctalia-v5.
     noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter/cachix";
 
+    # Umbriel compositor. Same rules as noctalia-v5.
+    umbriel.url = "github:noctalia-dev/umbriel/cachix";
+
     # Dev shell inputs
     rust-overlay.url = "https://flakehub.com/f/oxalica/rust-overlay/*.tar.gz";
     android-nixpkgs = {

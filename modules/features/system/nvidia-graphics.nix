@@ -18,7 +18,7 @@
     services.xserver.videoDrivers = ["nvidia"];
 
     # Prevent the NVIDIA driver from retaining an oversized pool of freed
-    # compositor buffers. Without this profile, long-running Niri sessions can
+    # compositor buffers. Without this profile, long-running Niri (and Umbriel) sessions can
     # exhaust VRAM and leave games displaying a black or frozen frame.
     environment.etc."nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json".text =
       builtins.toJSON {
@@ -27,6 +27,13 @@
             pattern = {
               feature = "procname";
               matches = "niri";
+            };
+            profile = "Limit Free Buffer Pool On Wayland Compositors";
+          }
+          {
+            pattern = {
+              feature = "procname";
+              matches = "umbriel";
             };
             profile = "Limit Free Buffer Pool On Wayland Compositors";
           }
