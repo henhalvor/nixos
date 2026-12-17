@@ -24,6 +24,7 @@
         self.nixosModules.laptopServer
         self.nixosModules.sshServer
         self.nixosModules.tailscale
+        self.nixosModules.wakeOnLan
         self.nixosModules.monitoringExporter
         self.nixosModules.monitoringHub
 
@@ -63,6 +64,9 @@
       networking.hostName = "hp-server";
       system.stateVersion = "25.05";
       systemd.defaultUnit = "multi-user.target";
+
+      # Same LAN as the workstation, and always on: wakes it remotely.
+      my.wakeOnLan.hosts.workstation = "9c:6b:00:a1:47:34";
 
       # Keep agent-triggered builds from exhausting this 8 GiB host.
       nix.settings = {

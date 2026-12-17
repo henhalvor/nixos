@@ -52,6 +52,7 @@
         # self.nixosModules.moonlight
         # self.nixosModules.sunshine
         self.nixosModules.wayvnc
+        self.nixosModules.headless
 
         # Desktop foundation (Phase 5)
         self.nixosModules.desktopCommon
@@ -199,6 +200,10 @@
 
       # Default session
       services.displayManager.defaultSession = "umbriel";
+
+      # Runs without monitor or keyboard: autologin, lock, Wake-on-LAN,
+      # watchdog. See modules/features/system/headless.nix.
+      my.headless.user = "henhal";
 
       # Workstation-specific hardware
       hardware.logitech.wireless.enable = true;
