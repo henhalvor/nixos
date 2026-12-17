@@ -124,6 +124,8 @@
         # Scripts & Utilities (Phase 10)
         self.nixosModules.powerMonitor
         self.nixosModules.perfSnapshot
+        self.nixosModules.wakeOnLan
+
         # Temporary: battery-life investigation (see battery-life.md)
         self.nixosModules.powerLogger
         self.nixosModules.yaziFloat
@@ -234,7 +236,9 @@
                 patches = pkgs-unstable.alsa-lib.patches;
               });
           pipewireNew = pkgs.pipewire.override (
-            { alsa-lib = alsaLibNew; }
+            {
+              alsa-lib = alsaLibNew;
+            }
             // lib.optionalAttrs config.my.galaxybook6Camera.enable {
               inherit (config.my.galaxybook6Camera) libcamera;
             }
@@ -270,6 +274,13 @@
       # Gnome keyring (for secrets management)
       services.gnome.gnome-keyring.enable = true;
       environment.sessionVariables.GSM_SKIP_SSH_AGENT_WORKAROUND = "1";
+
+      # `wake-workstation`: a local broadcast at home, and through hp-server
+      # over Tailscale from anywhere.
+      my.wakeOnLan = {
+        hosts.workstation = "9c:6b:00:a1:47:34";
+        relay = "server-tailscale"; # SSH alias in ssh-config.nix
+      };
 
       # Home-manager settings
       home-manager = {
