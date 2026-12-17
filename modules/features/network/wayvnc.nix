@@ -14,7 +14,7 @@
 #
 # The firewall admits VNC only on the home LAN and Tailscale interfaces.
 # Only for Umbriel hosts: the services are wanted by umbriel-session.target.
-# Client side: see remmina.nix.
+# Client side: see tigervnc.nix (remmina.nix is the fallback).
 { self, ... }:
 {
   flake.nixosModules.wayvnc =
