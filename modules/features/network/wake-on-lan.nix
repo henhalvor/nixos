@@ -8,6 +8,13 @@
 # are always tried, so at home the local broadcast wakes it even if the relay
 # is down; extra magic packets are harmless.
 #
+# my.wakeOnLan.afterWake.<name> then waits for the machine to come up and
+# runs a command on it over SSH, retrying until it succeeds (the machine
+# booting, then its desktop session starting). The machine can't tell a
+# Wake-on-LAN boot from a power-button boot, so this is the only place that
+# knows it was woken remotely. SSH must work without prompts (key in the
+# agent, host key known). Ctrl-C stops waiting; the machine still wakes.
+#
 # The target side is in headless.nix.
 { ... }:
 {
@@ -16,18 +23,35 @@
     let
       cfg = config.my.wakeOnLan;
       ssh = lib.getExe pkgs.openssh;
+      sshOpts = "-n -o ConnectTimeout=5 -o BatchMode=yes -o RemoteCommand=none -o RequestTTY=no -o ClearAllForwardings=yes";
+
+      afterWake = name: a: ''
+        echo "Waiting for ${name} to come up, then running '${a.command}' (up to ${toString a.timeout}s)..."
+        deadline=$((SECONDS + ${toString a.timeout}))
+        until err=$(${ssh} ${sshOpts} ${a.ssh} ${lib.escapeShellArg a.command} 2>&1); do
+          if [ "$SECONDS" -ge "$deadline" ]; then
+            echo "Gave up after ${toString a.timeout}s. Last error:" >&2
+            echo "$err" >&2
+            exit 1
+          fi
+          sleep 5
+        done
+        echo "Done: ran '${a.command}' on ${name}."
+      '';
 
       wake = name: mac: pkgs.writeShellScriptBin "wake-${name}" ''
+        status=0
         ${lib.getExe pkgs.wakeonlan} ${mac}
         ${lib.optionalString (cfg.relay != null) ''
           echo "Asking ${cfg.relay} to wake ${name} on its LAN..."
-          if ! ${ssh} -o ConnectTimeout=10 \
-            -o RemoteCommand=none -o RequestTTY=no \
+          if ! ${ssh} -o ConnectTimeout=10 -o RemoteCommand=none -o RequestTTY=no \
             ${cfg.relay} wake-${name}; then
             echo "Relay through ${cfg.relay} failed; only the local broadcast was sent." >&2
-            exit 1
+            status=1
           fi
         ''}
+        ${lib.optionalString (cfg.afterWake ? ${name}) (afterWake name cfg.afterWake.${name})}
+        exit $status
       '';
     in
     {
@@ -44,8 +68,40 @@
           example = "server-tailscale";
           description = "SSH host (or ~/.ssh/config alias) on the targets' LAN that also sends the packet, for waking them from elsewhere (over Tailscale)";
         };
+        afterWake = lib.mkOption {
+          default = { };
+          description = "Per machine in `hosts`: a command to run on it over SSH once it is up";
+          type = lib.types.attrsOf (
+            lib.types.submodule {
+              options = {
+                ssh = lib.mkOption {
+                  type = lib.types.str;
+                  example = "workstation-tailscale";
+                  description = "SSH host (or ~/.ssh/config alias) of the woken machine";
+                };
+                command = lib.mkOption {
+                  type = lib.types.str;
+                  example = "umbriel-toggle-monitors off";
+                  description = "Command to run; retried until it exits 0";
+                };
+                timeout = lib.mkOption {
+                  type = lib.types.ints.positive;
+                  default = 300;
+                  description = "Seconds to keep retrying before giving up";
+                };
+              };
+            }
+          );
+        };
       };
 
-      config.environment.systemPackages = lib.mapAttrsToList wake cfg.hosts;
+      config = {
+        assertions = lib.mapAttrsToList (name: _: {
+          assertion = cfg.hosts ? ${name};
+          message = "my.wakeOnLan.afterWake.${name}: no such host in my.wakeOnLan.hosts";
+        }) cfg.afterWake;
+
+        environment.systemPackages = lib.mapAttrsToList wake cfg.hosts;
+      };
     };
 }

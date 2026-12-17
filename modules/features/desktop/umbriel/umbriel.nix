@@ -114,16 +114,30 @@
       # Workstation: take both physical monitors off the desktop, or bring
       # them back. With the monitors off, windows move to any remaining
       # output, such as the VNC virtual output.
+      #   umbriel-toggle-monitors [toggle|on|off]   (Mod+M toggles)
+      # Also works over SSH, where WAYLAND_DISPLAY is unset: it then uses the
+      # session's socket in XDG_RUNTIME_DIR. Fails while no session is
+      # running, so wake-workstation can retry until the desktop is up.
       umbriel-toggle-monitors = pkgs.writeShellScriptBin "umbriel-toggle-monitors" ''
-        on=$(${umbriel} outputs --json | ${jq} \
-          '[.[] | select(.name == "HDMI-A-1" or .name == "DP-1") | select(.enabled)] | length')
-        if [ "$on" -gt 0 ]; then
-          ${umbriel} msg output-disable HDMI-A-1
-          ${umbriel} msg output-disable DP-1
-        else
-          ${umbriel} msg output-enable HDMI-A-1
-          ${umbriel} msg output-enable DP-1
+        set -eu
+        if [ -z "''${UMBRIEL_SOCKET:-}" ] && [ -z "''${WAYLAND_DISPLAY:-}" ]; then
+          for sock in "''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"/umbriel-*.sock; do
+            [ -S "$sock" ] && export UMBRIEL_SOCKET="$sock" && break
+          done
         fi
+        action=''${1:-toggle}
+        if [ "$action" = toggle ]; then
+          on=$(${umbriel} outputs --json | ${jq} \
+            '[.[] | select(.name == "HDMI-A-1" or .name == "DP-1") | select(.enabled)] | length')
+          if [ "$on" -gt 0 ]; then action=off; else action=on; fi
+        fi
+        case $action in
+          off) cmd=output-disable ;;
+          on) cmd=output-enable ;;
+          *) echo "usage: umbriel-toggle-monitors [toggle|on|off]" >&2; exit 2 ;;
+        esac
+        ${umbriel} msg $cmd HDMI-A-1
+        ${umbriel} msg $cmd DP-1
       '';
 
       start-wallpaper = pkgs.writeShellScript "start-wallpaper" "exec ${lib.getExe pkgs.swaybg} -i ${../../../../assets/wallpapers/${osConfig.my.theme.wallpaper}} -m fill";

@@ -276,10 +276,15 @@
       environment.sessionVariables.GSM_SKIP_SSH_AGENT_WORKAROUND = "1";
 
       # `wake-workstation`: a local broadcast at home, and through hp-server
-      # over Tailscale from anywhere.
+      # over Tailscale from anywhere. Then it turns the workstation's
+      # monitors off once its desktop is up (Mod+M turns them back on).
       my.wakeOnLan = {
         hosts.workstation = "9c:6b:00:a1:47:34";
         relay = "server-tailscale"; # SSH alias in ssh-config.nix
+        afterWake.workstation = {
+          ssh = "workstation-tailscale";
+          command = "umbriel-toggle-monitors off";
+        };
       };
 
       # Home-manager settings
