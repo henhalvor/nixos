@@ -2,12 +2,12 @@
 colorize_icons = true
 
 [bar.default]
-background_opacity = 0.4999999888241291
+background_opacity = 0.31999999284744263
 color = "primary"
 end = [
     "bar",
+    "bar_2",
     "notifications",
-    "clipboard",
     "network",
     "bluetooth",
     "volume",
@@ -20,11 +20,13 @@ icon_color = "secondary"
 margin_edge = 0
 margin_ends = 0
 radius = 0
+start = [ "launcher", "wallpaper", "workspaces", "bar_3" ]
 thickness = 30
 widget_spacing = 16
 
 [brightness]
 enable_ddcutil = true
+enable_scheduled_brightness = true
 sync_all_monitors = true
 
 [calendar]
@@ -62,6 +64,25 @@ enabled = true
 
     [hot_corners.top_right]
     action = "control_center"
+
+[idle]
+behavior_order = [ "lock", "screen-off", "suspend" ]
+
+    [idle.behavior.lock]
+    action = "lock"
+    enabled = true
+    timeout = 300
+
+    [idle.behavior.screen-off]
+    action = "screen_off"
+    enabled = true
+    timeout = 600
+
+    [idle.behavior.suspend]
+    action = "command"
+    command = "/nix/store/jzsmj1ir9rrwm4wggfqv7n3jmml5kc06-suspend-on-battery/bin/suspend-on-battery"
+    enabled = true
+    timeout = 1800
 
 [lockscreen]
 fingerprint = true
@@ -137,11 +158,11 @@ widget_order = [ "lockscreen-login-box@eDP-1", "lockscreen-login-box@DP-1", "loc
     [lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
     box_height = 196.0
     box_width = 720.0
-    cx = 823.482177734375
-    cy = 914.238037109375
+    cx = 960.56243896484375
+    cy = 1066.1668701171875
     output = "eDP-1"
-    placement_height = 1029.0
-    placement_width = 1646.0
+    placement_height = 1200.0
+    placement_width = 1920.0
     rotation = 0.0
     type = "login_box"
 
@@ -163,6 +184,10 @@ widget_order = [ "lockscreen-login-box@eDP-1", "lockscreen-login-box@DP-1", "loc
         show_unlock_hint = true
         show_weather = true
 
+[nightlight]
+enabled = true
+temperature_night = 2400
+
 [notification]
 colorize_icons = true
 
@@ -175,7 +200,7 @@ browser_placement = "floating"
 browser_position = "center"
 
 [plugins]
-enabled = [ "noctalia/wallhaven", "noctalia/timer", "demencia89/androidconnect" ]
+enabled = [ "noctalia/wallhaven", "noctalia/timer", "demencia89/androidconnect", "rylos/tailnet", "noctalia/umbriel-companion" ]
 
 [shell]
 corner_radius_scale = 2.0
@@ -207,18 +232,25 @@ source = "community"
 wallpaper_scheme = "vibrant"
 
     [theme.templates]
-    builtin_ids = [ "btop", "gtk3", "gtk4", "kcolorscheme", "kitty", "luciole", "qt" ]
+    builtin_ids = [ "btop", "gtk3", "gtk4", "kcolorscheme", "kitty", "luciole", "qt", "umbriel" ]
     community_ids = [
+        "antigravity",
         "claude-code",
         "codex",
+        "hermes",
+        "opencode",
+        "pi-agent",
+        "spotifast",
         "brave",
         "chromium-based",
         "vivaldi",
         "zen-browser",
         "blender",
+        "gimp",
         "libreoffice",
         "vscode",
         "rofi",
+        "zathura",
         "fzf",
         "lazydocker",
         "lazygit",
@@ -256,11 +288,20 @@ colorize_icons = true
 [widget.bar]
 type = "demencia89/androidconnect:bar"
 
+[widget.bar_2]
+type = "rylos/tailnet:bar"
+
+[widget.bar_3]
+type = "noctalia/umbriel-companion:bar"
+
 [widget.brightness]
 enabled = true
 
 [widget.clock]
 format = "{:%d.%m %H:%M}  "
+
+[widget.network]
+show_label = false
 
 [widget.session]
 enabled = true
