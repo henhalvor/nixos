@@ -88,7 +88,7 @@
         self.nixosModules.microsoftEdge
         self.nixosModules.obsidian
         self.nixosModules.t3code
-        self.nixosModules.agentInstructions
+        self.nixosModules.agentContext
         self.nixosModules.opencloudDesktop
         self.nixosModules.spotify
         self.nixosModules.gimp

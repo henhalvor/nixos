@@ -206,16 +206,21 @@
           serverAliveCountMax = 3;
         };
 
-        # Plain non-interactive alias for tools that run their own remote
-        # commands (T3 Code desktop SSH environments). The tmux RemoteCommand,
-        # forced TTY and port forwards on workstation-tailscale break them.
-        "workstation-t3" = {
-          hostname = "workstation.tail37a5eb.ts.net";
+        # Full Tailscale names are the non-interactive way in, for agents,
+        # scripts and tools that run their own remote commands. The short
+        # aliases' tmux RemoteCommand, forced TTY and port forwards break
+        # `ssh <alias> '<cmd>'`. Interactive aliases match on their own
+        # names, not on HostName, so they keep their behavior.
+        "hp-server-1.tail37a5eb.ts.net" = {
+          identityFile = "~/.ssh/id_workstation";
+        };
+
+        "*.tail37a5eb.ts.net" = {
           user = "henhal";
           extraOptions = {
             ControlMaster = "auto";
-            ControlPath = "~/.ssh/control-t3:%h:%p:%r";
-            ControlPersist = "8h";
+            ControlPath = "~/.ssh/control-cmd:%h:%p:%r";
+            ControlPersist = "10m";
           };
           serverAliveInterval = 30;
           serverAliveCountMax = 3;

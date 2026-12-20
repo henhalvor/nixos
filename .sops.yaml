@@ -28,12 +28,6 @@ creation_rules:
         - *workstation
         - *hp-server
         - *galaxy-book6-pro
-  - path_regex: secrets/hp-agent\.yaml$
-    key_groups:
-      - age:
-        - *henhal-lenovo
-        - *henhal-workstation
-        - *hp-server
   - path_regex: secrets/opencloud\.yaml$
     key_groups:
       - age:

@@ -9,14 +9,8 @@
     lib,
     ...
   }: let
-    isHpServer = config.networking.hostName == "hp-server";
-    # Hermes is currently disabled on HP. sops-nix rejects the whole manifest
-    # when a secret's owner does not exist, so only declare Hermes secrets
-    # while its service account is defined.
-    hermesEnabled = isHpServer && config.users.users ? hermes-agent;
     sharedInteractiveFile = ../../secrets/shared-interactive.yaml;
     authFile = ../../secrets/auth.yaml;
-    hpAgentFile = ../../secrets/hp-agent.yaml;
     interactiveKeys = [
       "ANTHROPIC_API_KEY"
       "GEMINI_API_KEY"
@@ -45,30 +39,9 @@
             neededForUsers = true;
             mode = "0400";
           };
-        }
-        // lib.optionalAttrs hermesEnabled {
-          TELEGRAM_BOT_TOKEN = {
-            sopsFile = hpAgentFile;
-            owner = "hermes-agent";
-            group = "hermes-agent";
-            mode = "0400";
-          };
-          TELEGRAM_ALLOWED_USERS = {
-            sopsFile = hpAgentFile;
-            owner = "hermes-agent";
-            group = "hermes-agent";
-            mode = "0400";
-          };
-          HERMES_OLLAMA_API_KEY = {
-            sopsFile = hpAgentFile;
-            owner = "hermes-agent";
-            group = "hermes-agent";
-            mode = "0400";
-          };
         };
 
-      templates =
-        {
+      templates = {
           interactive-ai-env = {
             owner = "henhal";
             mode = "0400";
@@ -83,23 +56,10 @@
               DEEPSEEK_API_KEY=${config.sops.placeholder.DEEPSEEK_API_KEY}
             '';
           };
-        }
-        // lib.optionalAttrs hermesEnabled {
-          hermes-agent-env = {
-            owner = "hermes-agent";
-            group = "hermes-agent";
-            mode = "0400";
-            content = ''
-              OLLAMA_API_KEY=${config.sops.placeholder.HERMES_OLLAMA_API_KEY}
-              TELEGRAM_BOT_TOKEN=${config.sops.placeholder.TELEGRAM_BOT_TOKEN}
-              TELEGRAM_ALLOWED_USERS=${config.sops.placeholder.TELEGRAM_ALLOWED_USERS}
-            '';
-          };
-        };
+      };
     };
 
-    # Inject only the allowlisted interactive loader. Hermes uses its dedicated
-    # system service and maintenance command on HP.
+    # Inject only the allowlisted interactive loader.
     home-manager.sharedModules = [self.homeModules.secrets];
   };
 

@@ -1,4 +1,4 @@
-# HP Server — headless Hermes, Firecrawl, and synchronization host
+# HP Server — headless services and synchronization host
 {
   self,
   inputs,
@@ -40,11 +40,6 @@
         self.nixosModules.direnv
         self.nixosModules.devShellBootstrap
         self.nixosModules.utils
-
-        # self.nixosModules.firecrawl
-        # self.nixosModules.hermesRuntime
-        # self.nixosModules.hermesDashboard
-        # self.nixosModules.hermesWorkspace
 
         # Phase 5 services are imported now but intentionally not enabled until
         # the real domain, tunnel UUID, S3 identity, and encrypted SOPS profiles
@@ -112,10 +107,6 @@
           '';
         })
       ];
-
-      # The gateway already has a 2G hard limit in hermes-runtime.nix; reduce
-      # it here for this 8 GiB host while leaving room for core services.
-      # my.hermesRuntime.memoryMax = "1536M";
 
       my.syncthing = {
         user = "henhal";
@@ -190,8 +181,6 @@
           "docker-obsidian-livesync-cli.service"
           "vault-backup-stage.service"
           "syncthing.service"
-          # "firecrawl.service"
-          # "hermes-agent.service"
         ];
         fullJournalUnits = [
           "opencloud.service"
@@ -201,8 +190,6 @@
           "github-mirror.service"
           "couchdb.service"
           "docker-obsidian-livesync-cli.service"
-          # "firecrawl.service"
-          # "hermes-agent.service"
         ];
       };
       my.monitoring.hub = {
@@ -225,15 +212,6 @@
           lenovo-yoga-pro-7 = "lenovo-yoga-pro-7.tail37a5eb.ts.net";
         };
       };
-
-      # my.hermesRuntime.enable = true;
-      # my.hermesDashboard.enable = true;
-      # my.hermesWorkspace = {
-      #   enable = true;
-      #   # Grafana owns the conventional loopback port 3000. Workspace remains
-      #   # exposed through its unchanged Tailscale HTTPS port 3001.
-      #   workspacePort = 3003;
-      # };
 
       # Driver for the USB-C Ethernet adapter.
       boot.kernelModules = [ "ax88179_178a" ];

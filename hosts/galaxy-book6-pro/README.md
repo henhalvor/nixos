@@ -284,16 +284,14 @@ Heavy dev work runs on the workstation, with this laptop as the client.
 - **SSH aliases:** `workstation-tailscale` opens the tmux session and forwards
   the dev ports. It cannot run one-off commands
   (`ssh workstation-tailscale '<cmd>'` fails with "Cannot execute command-line
-  and remote command"). For scripts and tools, use `workstation-t3` (no tmux,
-  no forwards), or add `-o RemoteCommand=none -o RequestTTY=no`.
-- **T3 Code:** the desktop app here adds the workstation as an SSH environment
-  (Settings → Environments → Add environment → SSH → `workstation-t3`). The app
-  downloads its own server into `~/.t3/runtime` on the workstation. Agents,
-  their logins and the project checkouts all live on the workstation.
-- **Agents and dev shells:** agents don't trigger direnv. Global agent
-  instructions (`modules/features/ai/agent-instructions.nix`) tell them to use
-  `direnv exec .`. A new clone on the workstation needs `direnv allow` once.
-- **Not tested yet:** an end-to-end T3 session over `workstation-t3`.
+  and remote command"). For scripts and tools, use the full Tailscale name,
+  `workstation.tail37a5eb.ts.net` (no tmux, no forwards).
+- **T3 Code:** connects to the workstation through T3 Connect, not SSH (see
+  `modules/features/applications/t3code.nix`). Agents, their logins and the
+  project checkouts all live on the workstation.
+- **Agents and dev shells:** agents don't trigger direnv. The global agent
+  instructions in `agents/AGENTS.md` tell them to use `direnv exec .`. A new
+  clone on the workstation needs `direnv allow` once.
 
 ## Open items
 
